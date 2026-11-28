@@ -54,8 +54,13 @@ export function CadastroProfessor() {
         senha,
         confirmarSenha,
       })
+
+      sessionStorage.setItem(
+        'educontrol_professor',
+        JSON.stringify({ nome: nomeLimpo, username: userLimpo }),
+      )
       notify('success', 'Professor cadastrado', `Usuário ${nomeLimpo} criado com sucesso.`)
-      navigate('/')
+      navigate('/alunos')
     } catch (err) {
       if (err instanceof ApiError) {
         setErrors(err.fields)
@@ -67,12 +72,6 @@ export function CadastroProfessor() {
     } finally {
       setSaving(false)
     }
-    sessionStorage.setItem(
-      'educontrol_professor',
-      JSON.stringify({ nome: nomeLimpo, username: userLimpo }),
-    )
-    notify('success', 'Professor cadastrado', `Usuário ${nomeLimpo} criado com sucesso.`)
-    navigate('/alunos')
   }
 
   return (
@@ -132,8 +131,8 @@ export function CadastroProfessor() {
               onChange={(e) => setNome(e.target.value)}
             />
             <TextField
-              label="Usuário"
-              placeholder="Ex.: maria.oliveira"
+              label="Telefone"
+              placeholder="Ex.: (11) 99999-9999"
               autoComplete="off"
               value={username}
               error={errors.username}

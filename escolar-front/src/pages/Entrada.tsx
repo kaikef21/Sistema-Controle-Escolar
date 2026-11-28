@@ -126,6 +126,10 @@ export function Entrada() {
     navigate('/aluno')
   }
 
+  const corSair = dark ? '#f8fafc' : '#0f172a'
+  const fundoSair = dark ? '#1e293b' : '#e2e8f0'
+  const bordaSair = dark ? '#475569' : '#94a3b8'
+
   return (
     <div className="entry">
       <header className="hero hero-tall">
@@ -169,15 +173,33 @@ export function Entrada() {
 
             {professor ? (
               <div className="prof-badge">
-                <div>
-                  <strong>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <UserCheck size={15} /> {professor.nome}
                   </strong>
-                  <small>@{professor.username}</small>
+                  <small style={{ display: 'block', paddingLeft: 21 }}>{professor.username}</small>
                 </div>
-                <button type="button" className="exit-link" onClick={sairProfessor} title="Limpar seleção da sessão">
-                  <LogOut size={14} />
-                  <span>Sair</span>
+                <button
+                  type="button"
+                  className="exit-link"
+                  onClick={sairProfessor}
+                  title="Limpar seleção da sessão"
+                  style={{
+                    color: corSair,
+                    backgroundColor: fundoSair,
+                    border: `1px solid ${bordaSair}`,
+                    opacity: 1,
+                    visibility: 'visible',
+                    flexShrink: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '6px 10px',
+                    borderRadius: 8,
+                  }}
+                >
+                  <LogOut size={14} color={corSair} />
+                  <span style={{ color: corSair }}>Sair</span>
                 </button>
               </div>
             ) : (

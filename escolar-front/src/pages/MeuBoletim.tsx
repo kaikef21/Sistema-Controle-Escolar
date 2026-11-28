@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { CalendarCheck, ClipboardList } from 'lucide-react'
 import { Avatar, Badge, EmptyState, TableSkeleton } from '../components/ui'
@@ -13,6 +14,73 @@ import {
   todayISO,
 } from '../utils/format'
 import type { Boletim } from '../utils/format'
+
+function useIsDark(): boolean {
+  const [dark, setDark] = useState(() => {
+    if (typeof document !== 'undefined' && document.documentElement.dataset.theme) {
+      return document.documentElement.dataset.theme === 'dark'
+    }
+    return localStorage.getItem('educontrol_theme') === 'dark'
+  })
+
+  useEffect(() => {
+    const syncTheme = () => {
+      const attr = document.documentElement.dataset.theme
+      if (attr === 'dark' || attr === 'light') {
+        setDark(attr === 'dark')
+      } else {
+        setDark(localStorage.getItem('educontrol_theme') === 'dark')
+      }
+    }
+
+    syncTheme()
+    const observer = new MutationObserver(syncTheme)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+    window.addEventListener('storage', syncTheme)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('storage', syncTheme)
+    }
+  }, [])
+
+  return dark
+}
+
+function estiloFaixa(situacao: Boletim['situacao'], dark: boolean) {
+  if (!dark) return undefined
+
+  switch (situacao) {
+    case 'Aprovado':
+      return {
+        backgroundColor: '#064e3b',
+        borderColor: '#10b981',
+        color: '#ecfdf5',
+      }
+    case 'Recuperação':
+      return {
+        backgroundColor: '#451a03',
+        borderColor: '#f59e0b',
+        color: '#fef3c7',
+      }
+    case 'Reprovado por nota':
+    case 'Reprovado por falta':
+      return {
+        backgroundColor: '#4c0519',
+        borderColor: '#f43f5e',
+        color: '#ffe4e6',
+      }
+    default:
+      return {
+        backgroundColor: '#1e293b',
+        borderColor: '#475569',
+        color: '#e2e8f0',
+      }
+  }
+}
 
 function resumo(b: Boletim): string {
   switch (b.situacao) {
@@ -31,6 +99,7 @@ function resumo(b: Boletim): string {
 
 export function MeuBoletim() {
   const { status, alunos, turmas, atividades, notas, frequencias } = useApp()
+  const dark = useIsDark()
   const matricula = getMatricula()
 
   if (!matricula) return <Navigate to="/" replace />
@@ -45,6 +114,7 @@ export function MeuBoletim() {
   const b = calcularBoletim(aluno, notas, atividades, frequencias)
   const turma = turmas.find((t) => t.turmaId === aluno.turmaId)
   const hoje = todayISO()
+  const faixaStyle = estiloFaixa(b.situacao, dark)
 
   const minhasAtividades = atividades
     .filter((a) => a.turmaId === aluno.turmaId)
@@ -68,9 +138,12 @@ export function MeuBoletim() {
         </div>
       </div>
 
-      <section className={`me-status tone-${TOM_SITUACAO[b.situacao]}`}>
+      <section
+        className={`me-status tone-${TOM_SITUACAO[b.situacao]}`}
+        style={faixaStyle}
+      >
         <Badge tone={TOM_SITUACAO[b.situacao]}>{b.situacao}</Badge>
-        <p>{resumo(b)}</p>
+        <p style={faixaStyle ? { color: faixaStyle.color } : undefined}>{resumo(b)}</p>
       </section>
 
       <section className="kpis" aria-label="Resumo">
