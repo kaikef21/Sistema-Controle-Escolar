@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, GraduationCap, IdCard, LogOut, Moon, Presentation, Sun, UserCheck, UserPlus } from 'lucide-react'
@@ -34,9 +34,34 @@ export function Entrada() {
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
   })
 
+  const profIconRef = useRef<HTMLSpanElement | null>(null)
+  const entryMainRef = useRef<HTMLElement | null>(null)
+
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     localStorage.setItem('educontrol_theme', dark ? 'dark' : 'light')
+
+    // Keep the header background visible behind the cards in dark mode.
+    const main = entryMainRef.current
+    if (main) {
+      if (dark) main.style.setProperty('background-color', 'transparent', 'important')
+      else main.style.removeProperty('background-color')
+    }
+
+    const el = profIconRef.current
+    if (el) {
+      if (dark) {
+        el.style.setProperty('background', '#6d28d9', 'important')
+        el.style.setProperty('background-color', '#6d28d9', 'important')
+        el.style.setProperty('border-color', '#a78bfa', 'important')
+        el.style.setProperty('color', '#f5f3ff', 'important')
+      } else {
+        el.style.removeProperty('background')
+        el.style.removeProperty('background-color')
+        el.style.removeProperty('border-color')
+        el.style.removeProperty('color')
+      }
+    }
   }, [dark])
 
   const [professor, setProfessor] = useState<ProfessorSessao | null>(() => lerProfessorSessao())
@@ -162,11 +187,11 @@ export function Entrada() {
         </div>
       </header>
 
-      <main className="entry-main">
+      <main ref={entryMainRef} className="entry-main">
         <div className="entry-cards">
           <section className="card role-card">
-            <span className="role-icon role-prof">
-              <Presentation size={22} />
+            <span ref={profIconRef} className="role-icon role-prof">
+              <Presentation size={22} color={dark ? '#f5f3ff' : undefined} />
             </span>
             <h2>Sou professor</h2>
             <p>Cadastre alunos e atividades, lance notas e presenças e acompanhe quem está aprovado.</p>
