@@ -59,6 +59,7 @@ export interface Boletim {
   situacao: Situacao
 }
 
+
 /** Média em escala 0–10, considerando a nota máxima de cada atividade. */
 export function calcularBoletim(
   aluno: Aluno,
@@ -67,21 +68,32 @@ export function calcularBoletim(
   frequencias: Frequencia[],
 ): Boletim {
   const minhas = notas.filter((n) => n.alunoId === aluno.alunoId)
+
   const escala = minhas
     .map((n) => {
-      const max = atividades.find((a) => a.atividadeId === n.atividadeId)?.notaMaxima ?? 10
+      const max =
+        atividades.find((a) => a.atividadeId === n.atividadeId)?.notaMaxima ?? 10
+
       return max > 0 ? (n.valorNota / max) * 10 : null
     })
     .filter((v): v is number => v !== null)
-  const media = escala.length ? escala.reduce((s, v) => s + v, 0) / escala.length : null
+
+  const media = escala.length
+    ? escala.reduce((s, v) => s + v, 0) / escala.length
+    : null
 
   const freq = frequencias.filter((f) => f.alunoId === aluno.alunoId)
   const faltas = freq.filter((f) => !f.presente).length
+
+  // Mostra o percentual sobre as aulas registradas,
+  // mas não utiliza esse percentual para reprovar definitivamente.
+  // A reprovação por falta depende da carga horária total da turma,
+  // informação que ainda não existe no cadastro atual.
   const percFaltas = freq.length ? (faltas / freq.length) * 100 : 0
 
   let situacao: Situacao
-  if (percFaltas > LIMITE_FALTAS) situacao = 'Reprovado por falta'
-  else if (media === null) situacao = 'Sem notas'
+
+  if (media === null) situacao = 'Sem notas'
   else if (media >= 6) situacao = 'Aprovado'
   else if (media >= 4) situacao = 'Recuperação'
   else situacao = 'Reprovado por nota'
